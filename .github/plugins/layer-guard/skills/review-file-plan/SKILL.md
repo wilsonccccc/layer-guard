@@ -22,10 +22,10 @@ Read the process status and the JSON together. Preserve the requested spelling s
 
 | Evidence | Finding |
 | --- | --- |
-| Exit 0, `decision=allow`, `rule` matches a defined category | The path passes that category. Check for conflicts below. |
-| Exit 0, `decision=allow`, `rule=unknown_category` or `missing_category` | Policy permits an unclassified file. Flag the missing classification. |
+| Exit 0, `decision=allow`, requested category defined in the merged rules | The path passes that category, even if its name is `unknown_category` or `missing_category`. Check for conflicts below. |
+| Exit 0, `decision=allow`, category absent or undefined | Policy permits an unclassified file. Flag the missing classification. |
 | Exit 0, `decision=deny`, `blocked=false` | Warning. Keep it visible even though the command succeeded. |
-| Exit 2, `decision=deny`, `blocked=true` | Blocked. A `path` or `deny_globs` result stays blocked even in warning mode. |
+| Exit 2, `decision=deny`, `blocked=true` | Blocked. Path errors and forbidden globs stay blocked even in warning mode. |
 | Missing or inconsistent JSON, exit 1, tool failure or an unexpected result | Unverified. Record the error and avoid drawing a policy conclusion. |
 
 ## Resolve suggestions as a set
