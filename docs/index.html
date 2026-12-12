@@ -118,6 +118,7 @@
       }
       button:focus-visible,
       a:focus-visible,
+      summary:focus-visible,
       select:focus-visible,
       video:focus-visible {
         outline: 3px solid var(--accent);
@@ -605,6 +606,11 @@
         color: var(--p-inv-muted);
         margin-top: 24px;
       }
+      .note .m-link {
+        display: inline-block;
+        color: #124f87;
+        line-height: 44px;
+      }
       .split {
         display: grid;
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -747,10 +753,40 @@
         color: #364455;
       }
       .install {
+        grid-template-columns: minmax(0, 1fr);
         background: radial-gradient(ellipse at 92% 50%, #102339, transparent 60%);
       }
       .install .console {
         margin-top: 28px;
+      }
+      .install .head code {
+        white-space: nowrap;
+      }
+      .install pre i {
+        white-space: nowrap;
+      }
+      .install .rejected {
+        color: #ffa89f;
+      }
+      .install details {
+        margin-top: 22px;
+        border-top: 1px solid var(--line);
+      }
+      .console details {
+        margin-top: 0;
+      }
+      .console summary {
+        padding-inline: 26px;
+        list-style-position: inside;
+      }
+      .console summary:focus-visible {
+        outline-offset: -4px;
+      }
+      .install summary {
+        cursor: pointer;
+        color: #b7dfff;
+        padding-block: 16px;
+        font-weight: 550;
       }
       .install .wrap {
         max-width: 1000px;
@@ -925,6 +961,9 @@
         }
         .head {
           padding: 8px 18px;
+        }
+        .console summary {
+          padding-inline: 18px;
         }
         .foot {
           padding-block: 27px;
@@ -1117,12 +1156,11 @@
               </div>
             </div>
           </div>
-          <p
-            class="note"
-            data-en="In a connected tool, a successful MCP request issues a 10-minute receipt. The pre-write hook checks the project, path and current rules again."
-          >
-            实际接入后，MCP 为通过检查的新文件签发 10 分钟回执。写入前，Hook
-            会再次核对项目、路径和当前规则。
+          <p class="note">
+            <span data-en="In a connected tool, a successful MCP request issues a 10-minute receipt. The pre-write hook checks the project, path and current rules again.">
+              实际接入后，MCP 为通过检查的新文件签发 10 分钟回执。写入前，Hook 会再次核对项目、路径和当前规则。
+            </span>
+            <a class="m-link" href="#install" data-en="Run the check in your terminal ↓">在终端试一次 ↓</a>
           </p>
         </div>
       </section>
@@ -1246,27 +1284,59 @@ preferred = <i>"tmp"</i></pre>
       </section>
       <section class="install" id="install">
         <div class="wrap">
-          <h2 data-en="See a rejected path in your terminal.">在终端里验证一次拒绝</h2>
+          <h2 data-en="Try it in your terminal.">在终端试一次</h2>
           <p
             class="intro"
-            data-en="Save the sample rules above. In a project without overrides, run these commands with uv and Git in Bash or Zsh. The checks return 2, then 0. Neither creates a file or issues a receipt."
+            data-en="With uv and Git installed, paste the demo into Bash or Zsh on macOS or Linux. It checks both paths in a temporary folder without changing your rules."
           >
-            保存上面的示例规则，准备好 uv 和 Git。在没有项目覆盖规则的目录里，用 Bash 或 Zsh
-            运行以下命令。两次检查依次返回 2 和 0，都不会创建文件或签发回执。
+            准备好 uv 和 Git，把演示命令粘贴到 macOS 或 Linux 的 Bash 或 Zsh。两次检查都在临时目录里完成，不改已有规则。
           </p>
           <div class="console">
             <div class="head">
-              <code>Terminal</code
-              ><button class="copy" data-copy="install-src" data-en="Copy commands">复制命令</button>
+              <code data-en="Expected result">预期结果</code
+              ><button class="copy" data-copy="trial-src" data-en="Copy demo">复制演示</button>
             </div>
-            <pre id="install-src">uv tool install --python 3.13 git+https://github.com/ztxtech/layer-guard &amp;&amp; (
+            <pre><b class="rejected">DENY </b>   src/test_cart.py
+<i>ALLOW</i>   tests/test_cart.py</pre>
+            <details>
+              <summary data-en="View Bash / Zsh commands">查看 Bash / Zsh 命令</summary>
+              <pre id="trial-src">(
+  demo=$(mktemp -d) || exit 1
+  trap 'rmdir -- "$demo"' EXIT
+  rules='version = 1
+categories.test = { allowed = ["tests/**"], preferred = "tests" }'
+  revision=51f0434e50668ad0917626c8ea825981705a39f5
+  check=(uvx --isolated --python 3.13
+    --from "git+https://github.com/ztxtech/layer-guard@$revision"
+    layer-guard check --root "$demo" --rules /dev/stdin
+    --category test --json)
+  result=0
+  first=$("${check[@]}" --path <i class="rejected">src/test_cart.py</i> &lt;&lt;&lt; "$rules") || result=$?
+  printf '%s\n' "$first"
+  test "$result" -eq 2 &amp;&amp; [[ $first == *'"decision": "deny"'* ]] || exit 1
+  "${check[@]}" --path <i>tests/test_cart.py</i> &lt;&lt;&lt; "$rules"
+)</pre>
+            </details>
+          </div>
+          <details>
+            <summary data-en="Install Layer Guard and check your rules">安装 Layer Guard 并检查本机规则</summary>
+            <p class="intro" data-en="Save the sample rules first. In a project without overrides, these checks return 2 and then 0. Neither creates the target file or issues a receipt.">
+              先保存示例规则，再到没有项目覆盖规则的目录运行。两次检查依次返回 2 和 0，都不会创建目标文件或签发回执。
+            </p>
+            <div class="console">
+              <div class="head">
+                <code>Terminal</code
+                ><button class="copy" data-copy="install-src" data-en="Copy commands">复制命令</button>
+              </div>
+              <pre id="install-src">uv tool install --python 3.13 git+https://github.com/ztxtech/layer-guard &amp;&amp; (
   bin=$(uv tool dir --bin) || exit 1
   result=0
   "$bin/layer-guard" check --category test --path <i>src/test_cart.py</i> || result=$?
   test "$result" -eq 2 || exit 1
   "$bin/layer-guard" check --category test --path <i>tests/test_cart.py</i>
 )</pre>
-          </div>
+            </div>
+          </details>
           <div class="btn-row">
             <a
               class="btn primary"
@@ -1426,6 +1496,8 @@ preferred = <i>"tmp"</i></pre>
             await navigator.clipboard.writeText(source.textContent);
             button.textContent = en ? "Copied" : "已复制";
           } catch {
+            const details = source.closest("details");
+            if (details) details.open = true;
             const range = document.createRange();
             range.selectNodeContents(source);
             const s = window.getSelection();

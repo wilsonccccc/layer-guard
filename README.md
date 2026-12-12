@@ -8,7 +8,7 @@
 
 Layer Guard 在 AI 创建文件前检查路径。把测试目录设为 `tests/`，接入写入前 Hook，就能拦下 `src/test_cart.py`，建议改用 `tests/test_cart.py`。
 
-[试一次路径检查](https://ztxtech.github.io/layer-guard/#problem) · [看讲解版 · 60 秒](https://ztxtech.github.io/layer-guard/#studio) · [看漫画版 · 60 秒](https://ztxtech.github.io/layer-guard/#story) · [接入指南](skills/layer-guard/SKILL.md)
+[试一次路径检查](https://ztxtech.github.io/layer-guard/#problem) · [终端试用](https://ztxtech.github.io/layer-guard/#install) · [看讲解版 · 60 秒](https://ztxtech.github.io/layer-guard/#studio) · [看漫画版 · 60 秒](https://ztxtech.github.io/layer-guard/#story) · [接入指南](skills/layer-guard/SKILL.md)
 
 A test in the wrong folder can still pass. Layer Guard checks file paths before a coding agent writes. With a pre-write hook and the sample rules, you can keep tests, scripts and notes out of `src/`.
 
@@ -49,6 +49,34 @@ Layer Guard 把判断前移到创建之前：
 ---
 
 ## ⚡ 快速开始
+
+<details>
+<summary>先在终端试一次 · Try the checkout test without changing your rules</summary>
+
+在 macOS 或 Linux 上准备好 uv 和 Git，把整段粘贴到 Bash 或 Zsh。先看 `src/test_cart.py` 被拒绝，再看 `tests/test_cart.py` 通过。演示使用临时空目录，退出时移除。uv 会缓存下载的工具。无需先写全局规则，也不会创建测试文件或签发回执。
+
+With uv and Git available, run this in Bash or Zsh on macOS or Linux. The demo uses a temporary directory and a pinned revision. Look for `decision: deny` with `suggested_path: tests/test_cart.py`, then `decision: allow`. Your project and global rules stay untouched.
+
+```bash
+(
+  demo=$(mktemp -d) || exit 1
+  trap 'rmdir -- "$demo"' EXIT
+  rules='version = 1
+categories.test = { allowed = ["tests/**"], preferred = "tests" }'
+  revision=51f0434e50668ad0917626c8ea825981705a39f5
+  check=(uvx --isolated --python 3.13
+    --from "git+https://github.com/ztxtech/layer-guard@$revision"
+    layer-guard check --root "$demo" --rules /dev/stdin
+    --category test --json)
+  result=0
+  first=$("${check[@]}" --path src/test_cart.py <<< "$rules") || result=$?
+  printf '%s\n' "$first"
+  test "$result" -eq 2 && [[ $first == *'"decision": "deny"'* ]] || exit 1
+  "${check[@]}" --path tests/test_cart.py <<< "$rules"
+)
+```
+
+</details>
 
 ### 1. 从源码安装
 
