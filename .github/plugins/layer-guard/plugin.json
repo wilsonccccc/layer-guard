@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "layer-guard",
+  "version": "0.3.0",
+  "description": "Review proposed files against local Layer Guard rules, recheck suggested destinations and flag collisions across the plan before writing.",
+  "author": {
+    "name": "ztxtech",
+    "url": "https://github.com/ztxtech"
+  },
+  "repository": "https://github.com/ztxtech/layer-guard",
+  "license": "MIT",
+  "keywords": ["file-placement", "project-structure", "code-review"]
+}

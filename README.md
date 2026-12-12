@@ -157,10 +157,16 @@ layer-guard check --category docs --path src/design.md
 
 ### 4. 接入你的 Harness
 
-注册写入前 hook 与 MCP server。完整配置片段、验证步骤和故障排查见：
+只想检查一批计划新建的文件，可以用[路径审查技能](.github/plugins/layer-guard/README.md)。例如两个模块的测试都被建议放进 `tests/test_cart.py`，单独检查都能通过，合在一起就会重名。技能会让助手保留模块目录，逐个复查，再核对整批路径。它只做审查，不注册 Hook。
 
-> 📘 **[skills/layer-guard/SKILL.md](skills/layer-guard/SKILL.md)**
-> 让任意 Agent 把 Layer Guard 配进 Claude Code、Codex、DSH、Magpie、Cursor、Cline 或 Pi。
+The [file plan review](.github/plugins/layer-guard/README.md) guides the agent through a check that spans multiple files. Two suggestions can pass separately and still point to the same file.
+
+需要在写入时强制检查，请按[接入指南](skills/layer-guard/SKILL.md)注册 Hook 和 MCP 服务。支持 `gh skill` 的 GitHub CLI 可以先预览这份安装指南，确认内容后再用第二条命令把它锁定到当前项目。安装技能本身不会启用拦截。
+
+```bash
+gh skill preview ztxtech/layer-guard layer-guard@83ad0afb46a44e2c7f1d00ddf193d19b690ac1b8
+gh skill install ztxtech/layer-guard layer-guard --pin 83ad0afb46a44e2c7f1d00ddf193d19b690ac1b8 --scope project
+```
 
 ---
 
