@@ -51,7 +51,7 @@ export const ease = {
 export function scrub(el, fn, { mode = 'hold', margin = '25% 0px' } = {}) {
   // on from the start, with the scroll listener: an observer that never reports (a dead stub, a page it cannot reach) leaves the
   // moment following the scroll instead of frozen at its first state; the observer turns it off when the target is far away
-  let on = true, raf = 0, last = -1;
+  let on = true, destroyed = false, raf = 0, last = -1;
   const tick = () => {
     raf = 0;
     if (!on) return;
@@ -60,8 +60,9 @@ export function scrub(el, fn, { mode = 'hold', margin = '25% 0px' } = {}) {
     p = clamp(p);
     if (p !== last) { last = p; fn(p, r); }
   };
-  const req = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const req = () => { if (!destroyed && !raf) raf = requestAnimationFrame(tick); };
   const io = new IntersectionObserver(es => {
+    if (destroyed) return;
     on = es[es.length - 1].isIntersecting;
     removeEventListener('scroll', req); removeEventListener('resize', req);
     if (on) { addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); req(); }
@@ -70,7 +71,15 @@ export function scrub(el, fn, { mode = 'hold', margin = '25% 0px' } = {}) {
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); req();
   return {
     update: () => { last = -1; req(); },
-    destroy() { io.disconnect(); removeEventListener('scroll', req); removeEventListener('resize', req); if (raf) cancelAnimationFrame(raf); },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      on = false;
+      io.disconnect();
+      removeEventListener('scroll', req);
+      removeEventListener('resize', req);
+      if (raf) cancelAnimationFrame(raf);
+    },
   };
 }
 
