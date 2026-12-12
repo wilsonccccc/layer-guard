@@ -1,45 +1,30 @@
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=22&duration=2800&pause=900&color=3DDC97&center=true&vCenter=true&repeat=true&width=720&height=48&lines=Declare+the+category.;Earn+the+location.;No+receipt%2C+no+write." alt="Declare the category. Earn the location. No receipt, no write." />
+<img src="docs/butterfly.png" width="84" alt="" />
 
-# 🛡️ Layer Guard
+# Layer Guard
 
-**在 AI 创建文件前，检查它该放在哪。**
+**测试通过了，怎么写进了 `src/`？**
 
-测试通过了，文件却写进了 `src/`。给测试配置 `tests/` 规则，Layer Guard 就能在创建前拒绝 `src/test_cart.py`，并建议改用 `tests/test_cart.py`。
+Layer Guard 在 AI 创建文件前检查路径。把测试目录设为 `tests/`，接入写入前 Hook，就能拦下 `src/test_cart.py`，建议改用 `tests/test_cart.py`。
 
-[在线试一条路径](https://ztxtech.github.io/layer-guard/#problem) · [观看 60 秒短片](https://ztxtech.github.io/layer-guard/#flow) · [安装技能](skills/layer-guard/SKILL.md)
+[试一次路径检查](https://ztxtech.github.io/layer-guard/#problem) · [看讲解版 · 60 秒](https://ztxtech.github.io/layer-guard/#studio) · [看漫画版 · 60 秒](https://ztxtech.github.io/layer-guard/#story) · [接入指南](skills/layer-guard/SKILL.md)
 
-Check file placement before a coding agent writes. [Try the interactive demo](https://ztxtech.github.io/layer-guard/) or follow the [English setup guide](skills/layer-guard/SKILL.md).
+Check where your coding agent puts new files. [Try a path](https://ztxtech.github.io/layer-guard/#problem) · [Watch the demo](https://ztxtech.github.io/layer-guard/#studio) · [Watch the motion comic](https://ztxtech.github.io/layer-guard/#story) · [Setup guide](skills/layer-guard/SKILL.md)
+
+<a href="https://ztxtech.github.io/layer-guard/#problem"><img src="docs/clean.webp" width="920" alt="两个项目都通过了测试。左边的测试、脚本和笔记混在 src/，右边分别放进 tests/、scripts/ 和 docs/。" /></a>
 
 <p>
   <a href="https://github.com/ztxtech/layer-guard/actions/workflows/ci.yml"><img src="https://github.com/ztxtech/layer-guard/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <img src="https://img.shields.io/badge/version-0.3.0-3DDC97?style=for-the-badge" alt="version 0.3.0" />
   <img src="https://img.shields.io/badge/Python-3.13%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.13+" />
   <img src="https://img.shields.io/badge/License-MIT-3DDC97?style=for-the-badge" alt="License MIT" />
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/MCP-stdio-6F42C1?style=for-the-badge" alt="MCP stdio" />
-  <img src="https://img.shields.io/static/v1?label=PreToolUse&message=enforced&color=3DDC97&style=for-the-badge" alt="PreToolUse enforced" />
-  <img src="https://img.shields.io/badge/tests-79%20passing-3DDC97?style=for-the-badge&logo=githubactions&logoColor=white" alt="79 tests passing" />
-  <img src="https://img.shields.io/badge/ruff-clean-261230?style=for-the-badge&logo=ruff&logoColor=white" alt="ruff clean" />
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-000000?style=for-the-badge&logo=linux&logoColor=white" alt="macOS | Linux" />
   <img src="https://img.shields.io/badge/status-beta-F5B84B?style=for-the-badge" alt="status beta" />
-  <img src="https://img.shields.io/badge/PRs-welcome-3DDC97?style=for-the-badge&logo=github&logoColor=white" alt="PRs welcome" />
-  <img src="https://img.shields.io/badge/rules-TOML-9C4221?style=for-the-badge&logo=toml&logoColor=white" alt="rules TOML" />
 </p>
 
 [为什么](#-为什么) · [快速开始](#-快速开始) · [规则](#-规则) · [接入 Harness](#-接入-harness) · [MCP API](#-mcp-api) · [边界](#-边界) · [开发](#-开发)
 
 </div>
-
-<p align="center">
-  <a href="https://ztxtech.github.io/layer-guard/#problem"><img src="docs/preview.png" width="920" alt="Layer Guard 路径演示，测试文件从 src/ 改到 tests/" /></a>
-</p>
 
 ---
 

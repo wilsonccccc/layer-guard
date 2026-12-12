@@ -24,17 +24,28 @@
       content="Try a test file in the wrong folder. See the correction and the pre-write check."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://ztxtech.github.io/layer-guard/preview.png" />
+    <meta property="og:url" content="https://ztxtech.github.io/layer-guard/" />
+    <meta property="og:image" content="https://ztxtech.github.io/layer-guard/clean.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1350" />
+    <meta property="og:image:alt" content="Both tests pass. Only the project on the right keeps tests, scripts and notes out of src/." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://ztxtech.github.io/layer-guard/" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%230a0d14' stroke='%235ab9fc' stroke-width='4'/%3E%3Cpath d='M10 16l4 4 8-8' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/png" href="butterfly.png" />
     <link rel="stylesheet" href="iris.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <script type="text/javascript">
+      document.documentElement.classList.add("m-enter");
+      setTimeout(() => document.documentElement.classList.add("m-enter-done"), 700);
+    </script>
     <style>
       :root {
-        --p-bg: #0a0d14;
+        --p-bg: #07090e;
+        --ink: var(--p-ink);
+        --bg: var(--p-bg);
+        --action: var(--p-action);
+        --r-btn: 999px;
         --p-surface: #131824;
         --p-ink: #e9edf3;
         --p-muted: #8891a1;
@@ -165,24 +176,17 @@
         gap: 11px;
         min-height: 44px;
       }
-      .ring {
-        width: 25px;
-        height: 25px;
-        border-radius: 50%;
-        border: 3px solid #8bd4fd;
-        display: inline-grid;
-        place-items: center;
-        box-shadow:
-          inset 0 0 6px #2f6ab7,
-          0 0 14px #238ae244;
+      .logo img {
+        display: block;
+        width: 115px;
+        height: auto;
       }
-      .ring:after {
-        content: "";
-        width: 9px;
-        height: 5px;
-        transform: translateY(-1px) rotate(-45deg);
-        border-left: 2px solid white;
-        border-bottom: 2px solid white;
+      .logo span {
+        padding-inline-start: 13px;
+        border-inline-start: 1px solid #49505a;
+        line-height: 1.15;
+        letter-spacing: -.025em;
+        font-size: 16px;
       }
       .nav nav {
         gap: 28px;
@@ -231,14 +235,23 @@
       .hero {
         padding: 0;
         align-items: stretch;
-        background:
-          radial-gradient(ellipse at 50% 90%, #172941 0, transparent 65%), linear-gradient(#0a0d14, #0b111b);
+        background: radial-gradient(ellipse at 50% 83%, #233044, transparent 67%), var(--p-bg);
       }
       .hero .wrap {
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding-top: clamp(104px, 13.3svh, 150px);
+        padding-top: clamp(92px, 11.75svh, 150px);
+        padding-bottom: 12px;
+      }
+      .hero.is-scrubbing {
+        display: block;
+        height: 200svh;
+      }
+      .hero.is-scrubbing .wrap {
+        position: sticky;
+        top: 0;
+        height: 100svh;
       }
       .hero__c {
         z-index: 1;
@@ -259,11 +272,12 @@
         line-height: 1.09;
       }
       .hero h1 {
-        font-size: clamp(48px, 5.35vw, 82px);
-        margin: 16px auto 15px;
+        font-size: clamp(42px, min(5.55vw, 8.6svh), 92px);
+        margin: 12px auto 15px;
+        color: #f6f8fc;
       }
       .hero h1 span {
-        color: #8dceff;
+        color: #9dd8ff;
       }
       .hero__lead {
         font-size: clamp(16px, 1.4vw, 20px);
@@ -289,10 +303,6 @@
         border: 1px solid #647180;
         border-radius: 40px;
         font-weight: 550;
-        transition:
-          transform 0.2s,
-          background 0.2s,
-          box-shadow 0.2s;
       }
       .btn.primary {
         background: var(--p-action);
@@ -302,75 +312,123 @@
           inset 0 1px 1px #d5f6ffba,
           0 4px 16px #0077d132;
       }
-      .btn:hover {
-        transform: translateY(-2px);
-        background: #243348;
-      }
-      .btn.primary:hover {
-        background: #8fd4ff;
-        box-shadow: 0 5px 23px #2682d544;
-      }
-      .btn:active {
-        transform: translateY(1px);
+      @media (hover: hover) and (pointer: fine) {
+        .file:hover {
+          color: var(--accent);
+        }
+        .btn:hover {
+          background: #243348;
+        }
+        .btn.primary:hover {
+          background: #8fd4ff;
+          box-shadow: 0 5px 23px #2682d544;
+        }
       }
       .hero__window {
+        container-type: size;
         position: relative;
         flex: 1;
         width: 100%;
-        min-height: 300px;
+        min-height: 230px;
         display: flex;
         justify-content: center;
         align-items: center;
         isolation: isolate;
+        overflow: clip;
+        mask-image: linear-gradient(transparent, black 13%, black 91%, transparent);
       }
-      .hero__window img {
+      .camera {
+        aspect-ratio: 16 / 9;
+        width: min(100%, 177.7778cqh);
         position: absolute;
+        transform-origin: 50% 50%;
+        mask-image: linear-gradient(transparent,black 20%,black 92%,transparent);
+      }
+      .camera img {
+        position: absolute;
+        inset: 0;
         width: 100%;
-        height: 108%;
+        height: 100%;
         object-fit: contain;
         display: block;
-        mask-image: radial-gradient(ellipse 57% 56%, #000 71%, transparent 100%);
+        mask-image: linear-gradient(90deg,transparent,black 5%,black 95%,transparent);
       }
-      .hero__window:before {
-        position: absolute;
-        content: "";
-        inset: 2% 0;
-        background: radial-gradient(closest-side, #3263a955 0%, transparent 98%);
-        z-index: -1;
+      .camera img:not(:first-child) {
+        opacity: 0;
+        clip-path: inset(0 0 0 50%);
       }
-      .hero__c > * {
-        animation: appear 0.65s cubic-bezier(0.2, 0.72, 0.22, 1) both;
+      .hero.is-scrubbing .camera:not(.is-ready) img:first-child {
+        opacity: 0;
       }
-      .hero__c h1 {
-        animation-delay: 0.08s;
+      .hero.is-scrubbing .camera:not(.is-ready) img:nth-child(2) {
+        opacity: 1;
+        clip-path: none;
       }
-      .hero__lead {
-        animation-delay: 0.14s;
-      }
-      .hero .btn-row {
-        animation-delay: 0.2s;
-      }
-      .hero__window {
-        animation: seat 1.18s 0.17s cubic-bezier(0.22, 0.9, 0.23, 1) both;
-      }
-      @keyframes appear {
-        from {
-          opacity: 0;
-          transform: translateY(14px);
+      @supports not (width: 1cqh) {
+        .camera {
+          width: 100%;
+          max-height: 100%;
         }
       }
-      @keyframes seat {
-        0% {
-          opacity: 0;
-          transform: translateY(53px) scale(0.97);
-        }
-        74% {
-          opacity: 1;
-          transform: translateY(-3px) scale(1.002);
-        }
-        100% {
-          transform: none;
-        }
+      .timeline {
+        width: min(100%, 580px);
+        padding: 0 10px;
+        display: grid;
+        grid-template-columns: auto minmax(0,1fr) auto;
+        align-items: center;
+        gap: clamp(8px, 1.2vw, 18px);
+        font: 500 14px/1.4 var(--font-mono);
+        color: #dfe6f4;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 4px;
+      }
+      .timeline[hidden], video[hidden] {
+        display: none;
+      }
+      .timeline code {
+        min-width: 18ch;
+      }
+      .timeline input {
+        appearance: none;
+        margin: 0;
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        background: linear-gradient(to right, currentColor var(--played), #667080 var(--played))
+          no-repeat center / 100% 3px;
+        cursor: ew-resize;
+        color: inherit;
+        touch-action: pan-y;
+      }
+      .timeline input::-webkit-slider-thumb {
+        appearance: none;
+        border: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 2px 8px #0007;
+        transition: transform 120ms var(--m-ease);
+      }
+      .timeline input::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border: 0;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .timeline input:active::-webkit-slider-thumb {
+        transform: scale(1.22);
+      }
+      .timeline input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .timeline strong {
+        color: var(--cue, #9dd8ff);
+        min-width: 5ch;
+        text-align: right;
       }
       h2 {
         font-size: clamp(39px, 4.3vw, 66px);
@@ -415,6 +473,23 @@
         padding: 30px 32px;
         background: #ffffff06;
         border-right: 1px solid var(--line);
+        position: relative;
+        isolation: isolate;
+      }
+      .folders {
+        position: relative;
+      }
+      .folders::before {
+        content: "";
+        position: absolute;
+        inset: 0 -12px auto;
+        z-index: -1;
+        height: 48px;
+        border-radius: 8px;
+        background: #ffffff0e;
+        transform: translate3d(0, var(--folder, 48px), 0);
+        opacity: var(--inside, 1);
+        transition: transform 240ms var(--m-ease), opacity 120ms var(--m-ease);
       }
       .tag.small {
         font-size: 12px;
@@ -422,10 +497,15 @@
         text-transform: uppercase;
       }
       .file {
+        width: 100%;
+        padding: 0;
         gap: 12px;
         line-height: 48px;
         font-size: 16px;
         letter-spacing: -0.02em;
+      }
+      .file:focus-visible {
+        color: var(--accent);
       }
       .file:before {
         content: "";
@@ -436,7 +516,7 @@
         border-radius: 3px;
         box-shadow: 0 -4px 0 -2px #8998aa;
       }
-      .file.on:before {
+      .file[aria-pressed="true"]:before {
         background: var(--accent);
         border-color: var(--accent);
       }
@@ -496,8 +576,17 @@
       .status span {
         overflow-wrap: anywhere;
       }
-      .route .btn {
+      .route .btn-row {
+        justify-content: flex-start;
+        gap: 18px;
+      }
+      .route .btn,
+      .route .m-link {
         font-size: 15px;
+      }
+      .route .m-link {
+        color: #b7dfff;
+        line-height: 44px;
       }
       .route .btn:disabled {
         color: #9eb3c4;
@@ -508,8 +597,8 @@
       .route .mono {
         color: #b7dfff;
       }
-      .route .status.good {
-        animation: appear 0.35s ease-out;
+      .file:before, .status strong, .request {
+        transition: color 150ms, background-color 150ms, border-color 150ms;
       }
       .note {
         font-size: 14px;
@@ -581,13 +670,40 @@
         justify-items: center;
       }
       .cinema h2 {
-        margin-bottom: clamp(20px, 4vh, 40px);
+        margin-bottom: 22px;
         text-align: center;
+      }
+      .films {
+        display: flex;
+        gap: 3px;
+        background: #20252f;
+        padding: 4px;
+        border-radius: var(--r-btn);
+        margin-bottom: 24px;
+      }
+      .films .tab {
+        border-radius: var(--r-btn);
+        font-size: 15px;
+        font-weight: 550;
+        min-height: 44px;
+        padding: 0 20px;
+        color: #c0c9d9;
+      }
+      .films .tab[aria-selected="true"] {
+        color: #080b10;
+        background: var(--ink);
+      }
+      .films .tab[aria-selected="false"]:hover {
+        color: white;
+      }
+      #film-panel {
+        width: min(100%, 109svh, 1100px);
       }
       video {
         display: block;
         background: #0c1016;
-        width: min(100%, 119svh, 1100px);
+        width: 100%;
+        scroll-margin-top: 96px;
         aspect-ratio: 16/9;
         object-fit: contain;
         box-shadow: 0 25px 60px #02060c7d;
@@ -649,9 +765,6 @@
         section {
           min-height: 100svh;
         }
-        .hero {
-          height: 100svh;
-        }
       }
       @media (max-width: 900px) {
         .nav nav {
@@ -712,15 +825,17 @@
         .nav button {
           font-size: 14px;
         }
-        .ring {
-          width: 22px;
-          height: 22px;
+        .logo img {
+          width: 88px;
+        }
+        .logo span {
+          display: none;
         }
         .hero .wrap {
-          padding-top: clamp(104px, 14svh, 145px);
+          padding-top: clamp(85px, 12svh, 125px);
         }
         .hero h1 {
-          font-size: clamp(35px, 9vw, 52px);
+          font-size: clamp(30px, 8.4vw, 50px);
           line-height: 1.16;
           letter-spacing: -0.055em;
           margin-block: 22px;
@@ -733,12 +848,15 @@
           width: 100%;
         }
         .hero__window {
-          min-height: 230px;
-          width: 115%;
-          margin-top: 16px;
+          min-height: 175px;
+          width: 112%;
         }
-        .hero__window img {
-          width: 110%;
+        .timeline {
+          font-size: clamp(11px, 3vw, 14px);
+          padding-inline: 0;
+        }
+        .films .tab {
+          padding-inline: 14px;
         }
         .hero .btn-row,
         .install .btn-row {
@@ -769,7 +887,8 @@
           min-width: 104px;
         }
         .route .btn {
-          width: 100%;
+          flex: 1 1 92px;
+          padding-inline: 10px;
         }
         .wrap {
           width: 88%;
@@ -825,6 +944,26 @@
           margin-top: 26px;
         }
       }
+      @media (max-height: 740px) {
+        .hero .wrap {
+          padding-top: 82px;
+          padding-bottom: 0;
+        }
+        .hero h1 {
+          margin-block: 9px;
+          font-size: clamp(28px, min(7svh, 8.5vw), 54px);
+        }
+        .hero__lead {
+          font-size: 16px;
+        }
+        .hero .btn-row {
+          margin-top: 14px;
+          gap: 8px;
+        }
+        .hero .btn {
+          min-height: 44px;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
@@ -839,12 +978,11 @@
     </style>
   </head>
   <body>
-    <!-- Software. Centred hero, blue-black-cornflower, Onest, sky-blue light on brushed metal. Nav cards, pill, ring, iris-opens, surface pairs, footer columns. -->
     <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
     <header class="nav nav-cards">
       <div class="wrap">
-        <a href="#top" class="logo"><span class="ring" aria-hidden="true"></span>Layer Guard</a>
-        <nav aria-label="Navigation">
+        <a href="#top" class="logo"><img src="ztxtech.png" width="1210" height="254" alt="ztxtech" /><span>Layer Guard</span></a>
+        <nav aria-label="导航">
           <a href="#problem" data-en="Demo">演示</a><a href="#rules" data-en="Rules">规则</a
           ><a href="#harness" data-en="Tools">接入</a
           ><button id="locale" type="button" aria-label="Switch to English">EN</button
@@ -857,50 +995,76 @@
         <div class="wrap">
           <div class="hero__c">
             <p class="tag">Layer Guard 0.3.0 &nbsp; / &nbsp; Python 3.13+</p>
-            <h1>
-              <span data-en="Check file paths">在 AI 写入前，</span><br /><span
-                style="color: inherit"
-                data-en="before your agent writes."
-                >拦住放错位置的文件</span
-              >
+            <h1 data-enter-whole>
+              <span data-en="The test passed.">测试通过了。</span><br /><span
+                style="color: inherit" data-en="Why is it in src/?">怎么写进了 src/？</span>
             </h1>
             <p
               class="hero__lead"
-              data-en="Your agent picked src/ for a test. Layer Guard rejects the path and suggests tests/ while the file is still a proposal."
+              data-en="Layer Guard checks where your coding agent wants to write. A rule can stop a test from landing in src/ and suggest tests/ instead."
             >
-              测试写对了，目录却选错了。Layer Guard 会在文件创建前拦下请求，告诉编程助手该放在哪。
+              让 AI 写测试时，Layer Guard 会在文件创建前检查路径。按这里的规则，它会拦下 src/，建议改用 tests/。
             </p>
             <div class="btn-row">
               <a class="btn primary" href="#problem" data-en="Try a path ↓">试一次路径检查 ↓</a
-              ><a class="btn" href="#flow" data-en="Play the 60s film">观看 60 秒短片</a>
+              ><a class="btn" href="#flow" data-en="Watch the films">观看两支短片</a>
             </div>
           </div>
           <div class="hero__window">
-            <img
-              src="tray.webp"
-              width="2240"
-              height="1260"
-              alt="test_cart.py 从 src/ 移到 tests/"
-              fetchpriority="high"
-            />
+            <div class="camera">
+              <img src="clean.webp" width="2400" height="1350" alt="左边文件混进 src/，右边测试、脚本和文档各自归位" fetchpriority="high" />
+              <img src="check.webp" width="2400" height="1350" alt="" fetchpriority="high" decoding="async" />
+              <img src="deny.webp" width="2400" height="1350" alt="" decoding="async" />
+              <img src="allow.webp" width="2400" height="1350" alt="" decoding="async" />
+            </div>
+          </div>
+          <div class="timeline" hidden>
+            <code id="demo-filename">src/test_cart.py</code>
+            <input type="range" id="sequence" min="0" max="1000" step="1" value="0" aria-label="路径检查演示进度" />
+            <strong id="verdict">CHECK</strong>
           </div>
         </div>
       </section>
+      <script type="text/javascript">
+        function layoutDemo(hero) {
+          const stage = hero.querySelector(".wrap");
+          const pin = !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+            innerHeight >= 620 && CSS.supports("height", "100svh");
+          hero.classList.toggle("is-scrubbing", pin);
+          if (pin && stage.scrollHeight > stage.clientHeight + 1) hero.classList.remove("is-scrubbing");
+          return hero.classList.contains("is-scrubbing");
+        }
+        if (window.ResizeObserver && window.IntersectionObserver && window.CSS && HTMLImageElement.prototype.decode) {
+          const hero = document.querySelector(".hero");
+          const timeline = hero.querySelector(".timeline");
+          timeline.style.visibility = "hidden";
+          timeline.hidden = false;
+          layoutDemo(hero);
+          window.addEventListener("DOMContentLoaded", () => {
+            if (timeline.style.visibility && !timeline.dataset.loading) {
+              timeline.hidden = true;
+              hero.classList.remove("is-scrubbing");
+            }
+          }, { once: true });
+        }
+      </script>
       <section id="problem" class="light" data-moment="iris-opens">
         <div class="wrap">
           <h2 data-en="Where should this test go?">这个测试该放在哪？</h2>
           <p
             class="intro"
-            data-en="Try a different folder or file type. This demo uses three sample rules. It never reads or writes your files."
+            data-en="Choose tests/ to fix the path, then try another file type. This demo never reads or writes your files."
           >
-            换个目录或文件类别，查看示例规则的判断。这个演示只在本页运行，不会读写你的文件。
+            选中 tests/ 修正路径，再换个文件类别试试。演示只在本页运行，不会读写你的文件。
           </p>
           <div class="app-frame">
-            <div class="tree mono" aria-hidden="true">
+            <div class="tree mono">
               <p class="tag small">cart-service /</p>
-              <div class="file">docs/</div>
-              <div class="file on">src/</div>
-              <div class="file">tests/</div>
+              <div class="folders" role="group" aria-labelledby="folder-label">
+                <button class="file" type="button" aria-pressed="false">docs/</button>
+                <button class="file" type="button" aria-pressed="true">src/</button>
+                <button class="file" type="button" aria-pressed="false">tests/</button>
+              </div>
             </div>
             <div class="route">
               <div class="choice">
@@ -912,7 +1076,7 @@
                     <option>source</option>
                   </select></label
                 ><label
-                  ><span data-en="Folder">目标目录</span
+                  ><span id="folder-label" data-en="Folder">目标目录</span
                   ><select id="folder">
                     <option>src/</option>
                     <option>tests/</option>
@@ -925,7 +1089,10 @@
               <div class="status" role="status" aria-live="polite" aria-atomic="true">
                 <strong id="state">DENY</strong><span id="advice">建议改为 tests/test_cart.py</span>
               </div>
-              <button class="btn primary" type="button" id="correct">使用建议路径</button>
+              <div class="btn-row">
+                <button class="btn primary" type="button" id="correct">使用建议路径</button>
+                <a class="m-link" id="star" href="https://github.com/ztxtech/layer-guard" data-en="Star on GitHub ↗" hidden>在 GitHub 点个星 ↗</a>
+              </div>
             </div>
           </div>
           <p
@@ -981,6 +1148,9 @@ preferred = <i>"src"</i>
 <b>[categories.docs]</b>
 allowed = [<i>"docs/**"</i>]
 preferred = <i>"docs"</i>
+<b>[categories.script]</b>
+allowed = [<i>"scripts/**"</i>]
+preferred = <i>"scripts"</i>
 <b>[categories.temp]</b>
 allowed = [<i>"tmp/**"</i>]
 preferred = <i>"tmp"</i></pre>
@@ -989,13 +1159,26 @@ preferred = <i>"tmp"</i></pre>
       </section>
       <section class="cinema" id="flow">
         <div class="wrap">
-          <h2 data-en="One test, from request to write.">一次测试文件的写入过程</h2>
-          <video controls playsinline preload="none" poster="tray.webp" aria-label="Layer Guard · 60s">
-            <source src="launch.mp4" type="video/mp4" />
-            <track kind="subtitles" src="launch.zh-CN.vtt" srclang="zh-CN" label="简体中文" />
-            <track kind="subtitles" src="launch.en.vtt" srclang="en" label="English" />
-            <a href="launch.mp4">Layer Guard MP4</a>
-          </video>
+          <h2 data-en="The same checkout test in two different folders">同一个测试，两种目录</h2>
+          <div class="tabs films" role="tablist" aria-label="Layer Guard · 60s">
+            <button class="tab" id="studio-tab" type="button" role="tab" aria-selected="true" aria-controls="film-panel" data-film="studio" data-en="Demo · 60s">讲解版 · 60 秒</button>
+            <button class="tab" id="story-tab" type="button" role="tab" aria-selected="false" aria-controls="film-panel" data-film="story" tabindex="-1" data-en="Comic · 60s">漫画版 · 60 秒</button>
+          </div>
+          <div id="film-panel" role="tabpanel" aria-labelledby="studio-tab">
+            <video id="studio" controls playsinline preload="none" poster="studio-cover.webp" aria-labelledby="studio-tab">
+              <source src="studio.mp4" type="video/mp4" />
+              <track kind="subtitles" src="studio.zh-CN.vtt" srclang="zh-CN" label="简体中文" />
+              <track kind="subtitles" src="studio.en.vtt" srclang="en" label="English" />
+              <a href="studio.mp4">Layer Guard · Demo MP4</a>
+            </video>
+            <video id="story" controls playsinline preload="none" poster="story-cover.webp" aria-labelledby="story-tab" hidden>
+              <source src="story.mp4" type="video/mp4" />
+              <track kind="subtitles" src="story.zh-CN.vtt" srclang="zh-CN" label="简体中文" />
+              <track kind="subtitles" src="story.en.vtt" srclang="en" label="English" />
+              <a href="story.mp4">Layer Guard · Motion comic MP4</a>
+            </video>
+          </div>
+          <noscript><a href="story.mp4">漫画版 · Motion comic MP4</a></noscript>
         </div>
       </section>
       <section id="harness" class="light">
@@ -1003,7 +1186,7 @@ preferred = <i>"tmp"</i></pre>
           <h2 data-en="Which tools check the path?">哪些工具能拦住写入？</h2>
           <p
             class="intro"
-            data-en="Connect both parts. MCP checks the proposed path. A host that honors a pre-write denial can stop the file from being created."
+            data-en="MCP checks the path your agent proposes. To keep a file out of the wrong folder, the tool running the agent must also respect the pre-write hook’s decision."
           >
             接入时需要两部分。MCP 检查声明的路径，编程工具必须执行写入前 Hook 返回的拒绝决定。
           </p>
@@ -1070,7 +1253,7 @@ layer-guard check --category test --path <i>tests/test_cart.py</i></pre>
       </section>
     </main>
     <footer class="foot footer-columns wrap">
-      <div><a class="logo" href="#top">Layer Guard</a><span>MIT · ztxtech</span></div>
+      <div><a class="logo" href="#top"><img src="ztxtech.png" width="1210" height="254" alt="ztxtech" /></a><span>Layer Guard · MIT</span></div>
       <div>
         <a href="https://github.com/ztxtech/layer-guard">GitHub ↗</a
         ><a href="taste-LICENSE.txt" data-en="Motion credits">动效许可</a
@@ -1085,12 +1268,18 @@ layer-guard check --category test --path <i>tests/test_cart.py</i></pre>
         source: ["src/", "cart.py"],
       };
       const bilingual = Array.from(document.querySelectorAll("[data-en]"), (el) => [el, el.textContent]);
+      const description = document.querySelector('meta[name="description"]');
+      const chineseDescription = description.content;
+      const folders = document.querySelector(".folders");
+      const folderButtons = [...folders.children];
       let en = false;
       function displayPath() {
         const [folder, name] = files[id("type").value];
         const path = id("folder").value;
         const ok = path === folder;
-        id("path").textContent = path + name;
+        const request = id("path");
+        const changed = request.textContent !== path + name;
+        request.textContent = path + name;
         id("state").textContent = ok ? "ALLOW" : "DENY";
         id("state").parentNode.classList.toggle("good", ok);
         id("advice").textContent = ok
@@ -1108,9 +1297,16 @@ layer-guard check --category test --path <i>tests/test_cart.py</i></pre>
           : en
             ? "Use suggested path"
             : "使用建议路径";
-        document
-          .querySelectorAll(".file")
-          .forEach((el) => el.classList.toggle("on", el.textContent === path));
+        id("star").hidden = !ok;
+        const selected = folderButtons.findIndex((entry) => entry.textContent === path);
+        folders.style.setProperty("--inside", selected === -1 ? 0 : 1);
+        if (selected !== -1) folders.style.setProperty("--folder", `${selected * 48}px`);
+        folderButtons.forEach((entry, index) => entry.setAttribute("aria-pressed", String(index === selected)));
+        if (changed && request.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          request.getAnimations().forEach((animation) => animation.cancel());
+          request.animate([{ opacity: 0.6, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+            { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" });
+        }
       }
       id("correct").onclick = () => {
         const [folder] = files[id("type").value];
@@ -1120,6 +1316,12 @@ layer-guard check --category test --path <i>tests/test_cart.py</i></pre>
         } else id("folder").value = folder;
         displayPath();
       };
+      for (const button of folderButtons) {
+        button.onclick = () => {
+          id("folder").value = button.textContent;
+          displayPath();
+        };
+      }
       for (const key of ["type", "folder"]) id(key).onchange = displayPath;
       function language(english) {
         en = english;
@@ -1127,18 +1329,69 @@ layer-guard check --category test --path <i>tests/test_cart.py</i></pre>
         document.title = en
           ? "Layer Guard · File placement for AI coding agents"
           : "Layer Guard · 在 AI 写入前检查文件位置";
+        description.content = en
+          ? "Set folder rules for your coding agent. Layer Guard checks proposed file paths before a write and suggests a folder when a file is out of place."
+          : chineseDescription;
+        document.querySelector(".nav nav").setAttribute("aria-label", en ? "Navigation" : "导航");
         id("locale").textContent = en ? "中文" : "EN";
+        id("locale").lang = en ? "zh-CN" : "en";
         id("locale").setAttribute("aria-label", en ? "切换到中文" : "Switch to English");
         bilingual.forEach(([el, zh]) => {
           el.textContent = en ? el.dataset.en : zh;
         });
         document.querySelector(".hero__window img").alt = en
-          ? "test_cart.py moving from src/ to tests/"
-          : "test_cart.py 从 src/ 移到 tests/";
+          ? "Two projects. The left mixes tests, scripts and notes into src/. Layer Guard keeps them separate on the right."
+          : "左边把测试、脚本和笔记都写进了 src/，右边用 Layer Guard 将三类文件分开。";
+        id("sequence").setAttribute("aria-label", en ? "Scrub through the path check" : "拖动查看路径检查过程");
         displayPath();
       }
       id("locale").onclick = () => language(!en);
       language(!navigator.language.toLowerCase().startsWith("zh"));
+      const filmTabs = [...document.querySelectorAll(".films .tab")];
+      function showFilm(selected) {
+        id("film-panel").setAttribute("aria-labelledby", selected.id);
+        for (const tab of filmTabs) {
+          const active = tab === selected;
+          const film = id(tab.dataset.film);
+          if (!active && !film.paused) film.pause();
+          film.hidden = !active;
+          tab.tabIndex = active ? 0 : -1;
+          tab.setAttribute("aria-selected", String(active));
+        }
+      }
+      function chooseFilm(selected) {
+        showFilm(selected);
+        selected.focus({ preventScroll: true });
+        const hash = "#" + selected.dataset.film;
+        if (location.hash === hash) return;
+        if (location.protocol === "http:" || location.protocol === "https:") history.pushState(null, "", hash);
+        else location.hash = hash;
+      }
+      function restoreFilm(event) {
+        const hash = location.hash;
+        const selected = !hash || hash === "#flow"
+          ? filmTabs[0]
+          : filmTabs.find((tab) => "#" + tab.dataset.film === hash);
+        if (!selected) return;
+        const focused = id("flow").contains(document.activeElement);
+        const film = id(selected.dataset.film);
+        const reveal = event && film.hidden && hash === "#" + film.id;
+        showFilm(selected);
+        if (reveal) film.scrollIntoView?.({ block: "nearest" });
+        if (focused) selected.focus({ preventScroll: true });
+      }
+      restoreFilm();
+      window.addEventListener("hashchange", restoreFilm);
+      for (const tab of filmTabs) {
+        tab.onclick = () => chooseFilm(tab);
+        tab.onkeydown = (event) => {
+          const next = { ArrowLeft: 1, ArrowRight: 1, Home: 0, End: 1 }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          const target = event.key.startsWith("Arrow") ? filmTabs.find((item) => item !== tab) : filmTabs[next];
+          chooseFilm(target);
+        };
+      }
       for (const button of document.querySelectorAll("[data-copy]")) {
         button.onclick = async () => {
           const source = id(button.dataset.copy);
@@ -1160,24 +1413,151 @@ layer-guard check --category test --path <i>tests/test_cart.py</i></pre>
         };
       }
     </script>
+    <script type="module" src="motion.js"></script>
     <script type="module">
       import iris from "./iris.js";
       import * as motion from "./motion-lib.js";
-      const el = document.querySelector("[data-moment]");
-      if (
-        !motion.still() &&
-        window.ResizeObserver &&
-        window.IntersectionObserver &&
-        CSS.supports("mask-image", "radial-gradient(black, transparent)")
-      ) {
-        const fx = iris(el, {}, motion);
-        let stopped = false;
-        const stop = () => {
-          if (!stopped) fx.destroy?.();
-          stopped = true;
-        };
-        el.addEventListener("focusin", stop, { once: true });
-        matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", stop, { once: true });
+      const hero = document.querySelector(".hero");
+      const camera = hero.querySelector(".camera");
+      const stage = hero.querySelector(".wrap");
+      const timeline = hero.querySelector(".timeline");
+      const slider = document.getElementById("sequence");
+      const filename = document.getElementById("demo-filename");
+      const verdict = document.getElementById("verdict");
+      const problem = document.getElementById("problem");
+      const [clean, check, deny, allow] = camera.children;
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const phone = matchMedia("(max-width: 639px), (pointer: coarse) and (max-height: 499px) and (max-width: 959px)");
+      const steps = [
+        ["CHECK", "src/test_cart.py", "#9dd8ff"],
+        ["DENY", "src/test_cart.py", "#ff9d88"],
+        ["ALLOW", "tests/test_cart.py", "#70e8c1"],
+        ["SAVED", "tests/test_cart.py", "#70e8c1"],
+      ];
+      let scrollScene;
+      let irisScene;
+      let anchor;
+      let current = -1;
+      function paint(progress) {
+        const value = Math.round(progress * 1000);
+        const phase = value < 250 ? 0 : value < 550 ? 1 : value < 840 ? 2 : 3;
+        const smooth = motion.ease.smooth;
+        const zoom = reduce.matches ? 0 : smooth(.01, .34, progress) * (1 - smooth(.69, .99, progress));
+        const approach = zoom * (1.01 + .072 * Math.sin(Math.PI * progress));
+        camera.style.transform = `translate3d(${-46.8 * approach}%,${3.45 * approach}%,0) scale(${1 + approach})`;
+        check.style.opacity = 1 - smooth(.265, .295, progress);
+        deny.style.opacity = smooth(.235, .265, progress) * (1 - smooth(.565, .595, progress));
+        allow.style.opacity = smooth(.535, .565, progress) * (1 - smooth(.81, .87, progress));
+        timeline.style.setProperty("--played", `${value / 10}%`);
+        slider.value = String(value);
+        const [decision, path, tone] = steps[phase];
+        slider.setAttribute("aria-valuetext", `${value / 10}% · ${path} · ${decision}`);
+        if (phase !== current) {
+          filename.textContent = path;
+          verdict.textContent = decision;
+          timeline.style.setProperty("--cue", tone);
+          current = phase;
+        }
+      }
+      function scrollPosition(bounds) {
+        const travel = Math.max(1, bounds.height - stage.getBoundingClientRect().height);
+        return motion.clamp(-bounds.top / travel);
+      }
+      function followScroll(_, bounds) {
+        const position = scrollPosition(bounds);
+        if (!anchor) return paint(position);
+        const { start, progress } = anchor;
+        if (position === start) return paint(progress);
+        if (position === 0 || position === 1) anchor = null;
+        paint(position < start
+          ? progress * position / start
+          : motion.lerp(progress, 1, (position - start) / (1 - start)));
+      }
+      function positionScene() {
+        if (timeline.hidden) return;
+        const canPin = layoutDemo(hero);
+        if (timeline.style.visibility) return;
+        if (canPin && !scrollScene) {
+          paint(scrollPosition(hero.getBoundingClientRect()));
+          scrollScene = motion.scrub(hero, followScroll, { mode: "view" });
+        } else if (!canPin && (scrollScene || current < 0)) {
+          scrollScene?.destroy();
+          scrollScene = null;
+          anchor = null;
+          paint(1);
+        } else scrollScene?.update();
+      }
+      function stopIris() {
+        irisScene?.destroy();
+        irisScene = null;
+      }
+      function syncMotion() {
+        stopIris();
+        if (!motion.still() && !problem.contains(document.activeElement) &&
+            CSS.supports("mask-image", "radial-gradient(black, transparent)")) {
+          irisScene = iris(problem, {}, {
+            ...motion,
+            scrub(root, render, options) {
+              let active = true;
+              const scene = motion.scrub(root, (...args) => {
+                if (active) render(...args);
+              }, options);
+              return {
+                update() { if (active) scene.update(); },
+                destroy() { active = false; scene.destroy(); },
+              };
+            },
+          });
+        }
+        if (reduce.matches && !timeline.hidden && !timeline.style.visibility) paint(1);
+        positionScene();
+      }
+      if (window.ResizeObserver && window.IntersectionObserver && window.CSS) {
+        problem.addEventListener("focusin", stopIris);
+        for (const query of [reduce, phone]) {
+          if (query.addEventListener) query.addEventListener("change", syncMotion);
+          else query.addListener(syncMotion);
+        }
+        syncMotion();
+      }
+      if (!timeline.hidden) {
+        timeline.dataset.loading = "true";
+        window.addEventListener("resize", positionScene, { passive: true });
+        const observer = new ResizeObserver(positionScene);
+        observer.observe(hero.querySelector(".hero__c"));
+        observer.observe(timeline);
+        Promise.all([...camera.children].map((picture) => picture.decode())).then(() => {
+          delete timeline.dataset.loading;
+          timeline.style.visibility = "";
+          camera.classList.add("is-ready");
+          positionScene();
+          slider.oninput = () => {
+            const progress = slider.valueAsNumber / 1000;
+            if (scrollScene) anchor = { start: scrollPosition(hero.getBoundingClientRect()), progress };
+            paint(progress);
+          };
+          slider.onkeydown = (event) => {
+            const value = slider.valueAsNumber;
+            const next = { Home: 0, End: 1000, ArrowLeft: value - 10, ArrowDown: value - 10,
+              ArrowRight: value + 10, ArrowUp: value + 10 }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            slider.value = String(next);
+            slider.oninput();
+          };
+        }).catch(() => {
+          observer.disconnect();
+          window.removeEventListener("resize", positionScene);
+          scrollScene?.destroy();
+          scrollScene = null;
+          hero.classList.remove("is-scrubbing");
+          delete timeline.dataset.loading;
+          timeline.hidden = true;
+          camera.style.transform = "none";
+          for (const picture of [check, deny, allow]) picture.style.opacity = 0;
+          if (clean.complete && !clean.naturalWidth) clean.src = check.src;
+          clean.style.opacity = 1;
+        });
       }
     </script>
   </body>

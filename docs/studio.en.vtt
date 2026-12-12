@@ -1,0 +1,72 @@
+WEBVTT
+
+1
+00:00:03.120 --> 00:00:06.330
+Two agents. One shopping cart project.
+
+2
+00:00:06.550 --> 00:00:09.620
+Both get the same request.
+Add a checkout test.
+
+3
+00:00:10.020 --> 00:00:13.470
+On the left, the test lands
+next to the source code.
+
+4
+00:00:13.920 --> 00:00:17.250
+A debug script and some notes follow.
+
+5
+00:00:17.570 --> 00:00:20.800
+The test passes.
+The files are out of place.
+
+6
+00:00:21.300 --> 00:00:24.780
+Layer Guard checks the
+path before the write.
+
+7
+00:00:25.000 --> 00:00:28.240
+Same file. Same path. Access denied.
+
+8
+00:00:28.650 --> 00:00:32.330
+The hook stops the write.
+No file is created.
+
+9
+00:00:32.880 --> 00:00:36.210
+In this project,
+tests belong in their own folder.
+
+10
+00:00:36.680 --> 00:00:40.200
+The agent retries with
+the suggested path.
+
+11
+00:00:40.520 --> 00:00:44.280
+It receives a ten-minute
+receipt for that exact file.
+
+12
+00:00:44.590 --> 00:00:47.800
+The hook checks it,
+and the write goes through.
+
+13
+00:00:48.140 --> 00:00:51.580
+The script and the notes
+find their places, too.
+
+14
+00:00:51.980 --> 00:00:55.360
+Both tests pass.
+Only one project stays clean.
+
+15
+00:00:55.880 --> 00:00:58.490
+Explore Layer Guard on GitHub.
