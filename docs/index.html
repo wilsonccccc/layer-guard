@@ -663,18 +663,28 @@
         font-style: normal;
       }
       .cinema {
+        grid-template-columns: minmax(0, 1fr);
         background: #10151e;
+        padding-block: clamp(40px, 5svh, 80px);
       }
       .cinema .wrap {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         justify-items: center;
       }
       .cinema h2 {
         margin-bottom: 22px;
         text-align: center;
       }
+      .cinema .m-link {
+        margin-top: 12px;
+        line-height: 44px;
+        color: #b7dfff;
+      }
       .films {
         display: flex;
+        width: min(100%, 312px);
+        min-width: 0;
         gap: 3px;
         background: #20252f;
         padding: 4px;
@@ -682,9 +692,15 @@
         margin-bottom: 24px;
       }
       .films .tab {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        min-width: 0;
         border-radius: var(--r-btn);
         font-size: 15px;
         font-weight: 550;
+        height: auto;
         min-height: 44px;
         padding: 0 20px;
         color: #c0c9d9;
@@ -921,6 +937,9 @@
         .cinema {
           min-height: 65svh;
         }
+        .cinema h2 {
+          font-size: clamp(24px, 7vw, 39px);
+        }
         h2 {
           font-size: clamp(32px, 8.4vw, 45px);
           line-height: 1.19;
@@ -1050,12 +1069,12 @@
       </script>
       <section id="problem" class="light" data-moment="iris-opens">
         <div class="wrap">
-          <h2 data-en="Where should this test go?">这个测试该放在哪？</h2>
+          <h2 data-en="Where should these files go?">这几个文件该放在哪？</h2>
           <p
             class="intro"
-            data-en="Choose tests/ to fix the path, then try another file type. This demo never reads or writes your files."
+            data-en="Choose tests/ for the test. Then try the debug script and the notes from the films. This demo never reads or writes your files."
           >
-            选中 tests/ 修正路径，再换个文件类别试试。演示只在本页运行，不会读写你的文件。
+            先把测试的目标目录改成 tests/，再试试片中的调试脚本和笔记。演示只在本页运行，不会读写你的文件。
           </p>
           <div class="app-frame">
             <div class="tree mono">
@@ -1064,6 +1083,7 @@
                 <button class="file" type="button" aria-pressed="false">docs/</button>
                 <button class="file" type="button" aria-pressed="true">src/</button>
                 <button class="file" type="button" aria-pressed="false">tests/</button>
+                <button class="file" type="button" aria-pressed="false">scripts/</button>
               </div>
             </div>
             <div class="route">
@@ -1072,6 +1092,7 @@
                   ><span data-en="Category">文件类别</span
                   ><select id="type">
                     <option>test</option>
+                    <option>script</option>
                     <option>docs</option>
                     <option>source</option>
                   </select></label
@@ -1080,6 +1101,7 @@
                   ><select id="folder">
                     <option>src/</option>
                     <option>tests/</option>
+                    <option>scripts/</option>
                     <option>docs/</option>
                     <option>../</option>
                   </select></label
@@ -1159,7 +1181,7 @@ preferred = <i>"tmp"</i></pre>
       </section>
       <section class="cinema" id="flow">
         <div class="wrap">
-          <h2 data-en="The same checkout test in two different folders">同一个测试，两种目录</h2>
+          <h2 data-en="One test, two folders">同一个测试，两种目录</h2>
           <div class="tabs films" role="tablist" aria-label="Layer Guard · 60s">
             <button class="tab" id="studio-tab" type="button" role="tab" aria-selected="true" aria-controls="film-panel" data-film="studio" data-en="Demo · 60s">讲解版 · 60 秒</button>
             <button class="tab" id="story-tab" type="button" role="tab" aria-selected="false" aria-controls="film-panel" data-film="story" tabindex="-1" data-en="Comic · 60s">漫画版 · 60 秒</button>
@@ -1179,6 +1201,7 @@ preferred = <i>"tmp"</i></pre>
             </video>
           </div>
           <noscript><a href="story.mp4">漫画版 · Motion comic MP4</a></noscript>
+          <a href="#problem" id="try-files" class="m-link" data-en="Try the three file paths ↑">试试片中的三条路径 ↑</a>
         </div>
       </section>
       <section id="harness" class="light">
@@ -1267,7 +1290,8 @@ preferred = <i>"tmp"</i></pre>
       const id = (key) => document.getElementById(key);
       const files = {
         test: ["tests/", "test_cart.py"],
-        docs: ["docs/", "cart.md"],
+        script: ["scripts/", "debug.py"],
+        docs: ["docs/", "notes.md"],
         source: ["src/", "cart.py"],
       };
       const bilingual = Array.from(document.querySelectorAll("[data-en]"), (el) => [el, el.textContent]);
@@ -1285,21 +1309,16 @@ preferred = <i>"tmp"</i></pre>
         request.textContent = path + name;
         id("state").textContent = ok ? "ALLOW" : "DENY";
         id("state").parentNode.classList.toggle("good", ok);
-        id("advice").textContent = ok
-          ? en
-            ? "Path matches the sample rule."
-            : "路径符合示例规则。"
-          : (path === "../" ? (en ? "Outside this project. " : "路径超出项目范围。") : "") +
-            (en ? "Try " : "建议改为 ") +
-            folder +
-            name;
-        id("correct").textContent = ok
-          ? en
-            ? "Reset demo"
-            : "重置演示"
-          : en
-            ? "Use suggested path"
-            : "使用建议路径";
+        if (ok) {
+          id("advice").textContent = en ? "Path matches the sample rule." : "路径符合示例规则。";
+          id("correct").textContent = en ? "Reset demo" : "重置演示";
+        } else if (path === "../") {
+          id("advice").textContent = en ? "Outside this project. No suggested path." : "路径超出项目范围，无法给出建议。";
+          id("correct").textContent = en ? `Try ${folder}` : `试用 ${folder}`;
+        } else {
+          id("advice").textContent = (en ? "Try " : "建议改为 ") + folder + name;
+          id("correct").textContent = en ? "Use suggested path" : "使用建议路径";
+        }
         id("star").hidden = !ok;
         const selected = folderButtons.findIndex((entry) => entry.textContent === path);
         folders.style.setProperty("--inside", selected === -1 ? 0 : 1);
@@ -1385,6 +1404,11 @@ preferred = <i>"tmp"</i></pre>
       }
       restoreFilm();
       window.addEventListener("hashchange", restoreFilm);
+      id("try-files").onclick = (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const film = document.querySelector("#film-panel video:not([hidden])");
+        if (film && !film.paused) film.pause();
+      };
       for (const tab of filmTabs) {
         tab.onclick = () => chooseFilm(tab);
         tab.onkeydown = (event) => {

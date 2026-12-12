@@ -10,7 +10,9 @@ Layer Guard 在 AI 创建文件前检查路径。把测试目录设为 `tests/`�
 
 [试一次路径检查](https://ztxtech.github.io/layer-guard/#problem) · [看讲解版 · 60 秒](https://ztxtech.github.io/layer-guard/#studio) · [看漫画版 · 60 秒](https://ztxtech.github.io/layer-guard/#story) · [接入指南](skills/layer-guard/SKILL.md)
 
-Check where your coding agent puts new files. [Try a path](https://ztxtech.github.io/layer-guard/#problem) · [Run the example](https://ztxtech.github.io/layer-guard/#install) · [Watch the demo](https://ztxtech.github.io/layer-guard/#studio) · [Watch the motion comic](https://ztxtech.github.io/layer-guard/#story) · [Setup guide](skills/layer-guard/SKILL.md)
+A test in the wrong folder can still pass. Layer Guard checks file paths before a coding agent writes. With a pre-write hook and the sample rules, you can keep tests, scripts and notes out of `src/`.
+
+[Try all three paths](https://ztxtech.github.io/layer-guard/#problem) · [Run the example](https://ztxtech.github.io/layer-guard/#install) · [Watch the demo](https://ztxtech.github.io/layer-guard/#studio) · [Watch the motion comic](https://ztxtech.github.io/layer-guard/#story) · [Setup guide](skills/layer-guard/SKILL.md)
 
 <a href="https://ztxtech.github.io/layer-guard/#problem"><img src="docs/clean.webp" width="920" alt="两个项目都通过了测试。左边的测试、脚本和笔记混在 src/，右边分别放进 tests/、scripts/ 和 docs/。" /></a>
 
@@ -103,7 +105,9 @@ layer-guard check --category test --path tests/test_cart.py
 
 要复现短片里的另外两次重试，把命令中的 `--category` 和 `--path` 换成表里的值。
 
-| 类别 `--category` | 被拒绝的路径 `--path`（退出码 2） | 按建议重试（退出码 0） |
+With the [sample rules](skills/layer-guard/SKILL.md#step-2-confirm-the-rules-vocabulary), try each row in the two commands above. Add `--json` to see `decision` and `suggested_path`. A CLI check issues no receipt and writes no target file.
+
+| 类别 `--category` | 拒绝 · DENY `--path`（退出码 2） | 重试 · ALLOW `--path`（退出码 0） |
 | --- | --- | --- |
 | `test` | `src/test_cart.py` | `tests/test_cart.py` |
 | `script` | `src/debug.py` | `scripts/debug.py` |

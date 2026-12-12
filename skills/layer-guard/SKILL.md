@@ -59,7 +59,8 @@ README.md when the project allows documentation only under docs/.
 ## Step 2: Confirm the rules vocabulary
 
 The global file is required. Preserve existing settings and merge only the requested
-categories and exclusions. The following example includes the test rule from the demo.
+categories and exclusions. The following example covers the checkout test, debug script
+and notes in both films.
 
 ```toml
 version = 1
@@ -79,6 +80,11 @@ preferred = "tests"
 description = "源码"
 allowed = ["src/**", "lib/**"]
 preferred = "src"
+
+[categories.script]
+description = "Scripts"
+allowed = ["scripts/**"]
+preferred = "scripts"
 
 [categories.docs]
 description = "文档"
