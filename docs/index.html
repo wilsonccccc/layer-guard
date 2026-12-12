@@ -1226,20 +1226,23 @@ preferred = <i>"tmp"</i></pre>
           <h2 data-en="See a rejected path in your terminal.">在终端里验证一次拒绝</h2>
           <p
             class="intro"
-            data-en="Install the CLI and save the sample rules above. The first check should return 2. The second should return 0. Neither command creates a file or issues a receipt."
+            data-en="Save the sample rules above. In a project without overrides, run these commands with uv and Git in Bash or Zsh. The checks return 2, then 0. Neither creates a file or issues a receipt."
           >
-            先安装命令行工具，保存上面的示例规则。第一条检查应返回 2，第二条应返回
-            0。两次检查都不会创建文件或签发回执。
+            保存上面的示例规则，准备好 uv 和 Git。在没有项目覆盖规则的目录里，用 Bash 或 Zsh
+            运行以下命令。两次检查依次返回 2 和 0，都不会创建文件或签发回执。
           </p>
           <div class="console">
             <div class="head">
               <code>Terminal</code
               ><button class="copy" data-copy="install-src" data-en="Copy commands">复制命令</button>
             </div>
-            <pre id="install-src">uv tool install --python 3.13 git+https://github.com/ztxtech/layer-guard
-
-layer-guard check --category test --path <i>src/test_cart.py</i>
-layer-guard check --category test --path <i>tests/test_cart.py</i></pre>
+            <pre id="install-src">uv tool install --python 3.13 git+https://github.com/ztxtech/layer-guard &amp;&amp; (
+  bin=$(uv tool dir --bin) || exit 1
+  result=0
+  "$bin/layer-guard" check --category test --path <i>src/test_cart.py</i> || result=$?
+  test "$result" -eq 2 || exit 1
+  "$bin/layer-guard" check --category test --path <i>tests/test_cart.py</i>
+)</pre>
           </div>
           <div class="btn-row">
             <a

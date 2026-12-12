@@ -10,7 +10,7 @@ Layer Guard 在 AI 创建文件前检查路径。把测试目录设为 `tests/`�
 
 [试一次路径检查](https://ztxtech.github.io/layer-guard/#problem) · [看讲解版 · 60 秒](https://ztxtech.github.io/layer-guard/#studio) · [看漫画版 · 60 秒](https://ztxtech.github.io/layer-guard/#story) · [接入指南](skills/layer-guard/SKILL.md)
 
-Check where your coding agent puts new files. [Try a path](https://ztxtech.github.io/layer-guard/#problem) · [Watch the demo](https://ztxtech.github.io/layer-guard/#studio) · [Watch the motion comic](https://ztxtech.github.io/layer-guard/#story) · [Setup guide](skills/layer-guard/SKILL.md)
+Check where your coding agent puts new files. [Try a path](https://ztxtech.github.io/layer-guard/#problem) · [Run the example](https://ztxtech.github.io/layer-guard/#install) · [Watch the demo](https://ztxtech.github.io/layer-guard/#studio) · [Watch the motion comic](https://ztxtech.github.io/layer-guard/#story) · [Setup guide](skills/layer-guard/SKILL.md)
 
 <a href="https://ztxtech.github.io/layer-guard/#problem"><img src="docs/clean.webp" width="920" alt="两个项目都通过了测试。左边的测试、脚本和笔记混在 src/，右边分别放进 tests/、scripts/ 和 docs/。" /></a>
 
@@ -78,6 +78,10 @@ preferred = "tests"
 allowed = ["src/**", "lib/**"]
 preferred = "src"
 
+[categories.script]
+allowed = ["scripts/**"]
+preferred = "scripts"
+
 [categories.docs]
 allowed = ["docs/**", "*.md"]
 preferred = "docs"
@@ -90,12 +94,20 @@ severity = "block"
 
 ### 3. 复现演示
 
-在没有覆盖 `test` 类别的项目里，分别运行下面两条命令。第一条返回 `2` 并建议改用 `tests/test_cart.py`，第二条返回 `0`。命令只检查路径，不创建文件，也不签发回执。
+在没有覆盖上述规则的项目里，分别运行下面两条命令。第一条返回 `2` 并建议改用 `tests/test_cart.py`，第二条返回 `0`。命令只检查路径，不创建文件，也不签发回执。
 
 ```bash
 layer-guard check --category test --path src/test_cart.py
 layer-guard check --category test --path tests/test_cart.py
 ```
+
+要复现短片里的另外两次重试，把命令中的 `--category` 和 `--path` 换成表里的值。
+
+| 类别 `--category` | 被拒绝的路径 `--path`（退出码 2） | 按建议重试（退出码 0） |
+| --- | --- | --- |
+| `test` | `src/test_cart.py` | `tests/test_cart.py` |
+| `script` | `src/debug.py` | `scripts/debug.py` |
+| `docs` | `src/notes.md` | `docs/notes.md` |
 
 同样可以检查文档位置。
 
