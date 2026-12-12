@@ -21,7 +21,7 @@ Layer Guard has three parts:
 | --- | --- | --- |
 | Rules | `~/.agents/layer-guard/rules.toml` | Category → allowed locations. A project-level `.agents/layer-guard/rules.toml` overrides it. |
 | MCP | `layer-guard-mcp` | `check_file_creation(category, path)` issues a 10-minute receipt when the place is legal; `list_categories()` shows the vocabulary. |
-| Hook | `layer-guard-hook` | Reads a Claude Code style `PreToolUse` payload. Denies a new file without a receipt and returns the reason and the suggested place. |
+| Hook | `layer-guard-hook` | Checks a native write before it runs. Under the example rules, a new file without a receipt is denied. Ask MCP for the suggested path. |
 
 The hook is the enforcement point. MCP alone is advisory: an agent can skip an MCP tool,
 so the hook must be registered where the harness runs hooks before file writes.
@@ -98,7 +98,7 @@ overrides only itself, except that deny_globs is additive. Invalid rules block w
 
 ## Step 3: Register the write hook
 
-All supported hosts use the same event shape:
+Use this `PreToolUse` entry in hosts that support command hooks. Keep existing entries.
 
 ```json
 {
@@ -122,8 +122,14 @@ Merge into `~/.claude/settings.json`. Do not replace existing hooks; append one 
 
 ### Codex
 
-Merge into `~/.codex/hooks.json`. The entry shape is identical; Codex forwards
-`tool_name`, `tool_input`, and `cwd`.
+Merge the entry into `$CODEX_HOME/hooks.json` (default `~/.codex/hooks.json`).
+In the Codex CLI, open `/hooks` and inspect the `PreToolUse` command and its source.
+Ask the user to review and trust the command if it is correct. An enabled hook can
+still be untrusted and skipped. Review changed definitions again. See the
+[hook trust guide](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
+
+Start a new session. For `apply_patch`, the patch text arrives in `tool_input.input`.
+Run the native check in Step 5 before reporting that writes are protected.
 
 ### DSH
 
@@ -200,7 +206,7 @@ Add to `mcpServers` in `~/.claude.json` (or a project `.mcp.json`):
 
 ### Codex
 
-Append to `~/.codex/config.toml`:
+Merge into `$CODEX_HOME/config.toml` (default `~/.codex/config.toml`):
 
 ```toml
 [mcp_servers.layer-guard]
@@ -269,9 +275,23 @@ printf '%s\n' \
 
 Expect a result with `"decision":"allow"` and a `receipt` object. Repeat the first
 hook command for the same file. It should now print nothing and exit `0`.
-These protocol checks do not create the target. To verify enforcement, repeat the
-sequence with a fresh filename through the host’s actual native write tool. Confirm
-the first attempt creates nothing and the retry creates only the permitted file.
+These protocol checks do not create the target. In a disposable project with the
+example rules, use the host's native `Write` or `apply_patch` tool for the following
+checks. Choose fresh paths without existing files or receipts. Use the same project
+root throughout. Check the files on disk after each step.
+
+1. Try to create `src/test_cart.py` without a receipt. The hook should deny it.
+2. Call `check_file_creation` for category `test` and path `src/test_cart.py`.
+   Expect `deny`, the suggestion `tests/test_cart.py`, and no receipt. Try to create
+   `tests/test_cart.py` now. Even the suggested path still needs its own receipt.
+3. Call the same MCP tool with the suggested path. Expect `allow` and a receipt.
+   Both files should still be absent.
+4. Try `src/test_cart.py` again. The receipt for `tests/test_cart.py` must not permit this write.
+   Then create `tests/test_cart.py` with the native tool. Only this file should exist.
+
+If the first write succeeds, stop and check hook registration, trust, and the active
+rules. Use a fresh filename for the next attempt. Editing an existing file does not
+test the new-file check. A shell redirection does not exercise the native tool hook.
 
 The receipt directory is fixed at `~/.local/state/layer-guard/receipts` and has no
 environment override. It is created as `0700`, and an existing one is never chmod'ed:
