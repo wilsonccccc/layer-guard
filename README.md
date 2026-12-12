@@ -164,8 +164,8 @@ The [file plan review](.github/plugins/layer-guard/README.md) guides the agent t
 需要在写入时强制检查，请按[接入指南](skills/layer-guard/SKILL.md)注册 Hook 和 MCP 服务。支持 `gh skill` 的 GitHub CLI 可以先预览这份安装指南，确认内容后再用第二条命令把它锁定到当前项目。安装技能本身不会启用拦截。
 
 ```bash
-gh skill preview ztxtech/layer-guard layer-guard@83ad0afb46a44e2c7f1d00ddf193d19b690ac1b8
-gh skill install ztxtech/layer-guard layer-guard --pin 83ad0afb46a44e2c7f1d00ddf193d19b690ac1b8 --scope project
+gh skill preview ztxtech/layer-guard layer-guard@49a1ba3a4e690524302f077c5c9f06a707ad8da1
+gh skill install ztxtech/layer-guard layer-guard --pin 49a1ba3a4e690524302f077c5c9f06a707ad8da1 --scope project
 ```
 
 ---
@@ -256,7 +256,7 @@ gh skill install ztxtech/layer-guard layer-guard --pin 83ad0afb46a44e2c7f1d00ddf
 
 ## 🔌 接入 Harness
 
-所有宿主共用同一套事件形状。适配器只需要把 `PreToolUse` 的 JSON 送到 stdin，并带上 `cwd`：
+以原生 `Write` 为例，宿主在写入前把事件送到 Hook 的标准输入。`cwd` 要用项目的绝对路径。
 
 ```json
 {
@@ -281,8 +281,8 @@ hook 输出：
 
 | Harness | 注册方式 | 状态 |
 | --- | --- | --- |
-| **Claude Code** | `~/.claude/settings.json` → `hooks.PreToolUse` | ✅ 载荷已对齐 |
-| **Codex** | `~/.codex/hooks.json` → `hooks.PreToolUse` | ✅ 载荷已对齐 |
+| **Claude Code** | `~/.claude/settings.json` → `hooks.PreToolUse` | 2.1.332 已实测原生 `Write` 拒绝和重试 |
+| **Codex CLI** | `$CODEX_HOME/hooks.json`，默认 `~/.codex/hooks.json` | 在 `/hooks` 审阅并信任命令，再验证 `apply_patch` |
 | **DeepSeek Harness** | 经 Magpie `before-tool` 注入 | ✅ 载荷已对齐 |
 | **Magpie** | `~/.config/magpie/library.json` + `magpie library sync` | ✅ 支持持久注册 |
 | **Cursor / Cline / Pi / 其他** | 转发同名 JSON 的适配器 | 🧩 由宿主适配器决定 |
@@ -300,6 +300,14 @@ MCP server 使用 stdio，不依赖网络或常驻进程：
 ```
 
 > 不同宿主的 MCP 配置文件位置不同。照着 [SKILL.md](skills/layer-guard/SKILL.md) 做，不要直接覆盖已有的 hooks 数组。
+
+### 怎么确认真的拦住了写入？
+
+用示例规则和一个空项目，按[接入指南第 5 步](skills/layer-guard/SKILL.md#step-5-verify-the-full-path)检查磁盘。先让原生工具写 `src/test_cart.py`，再向 MCP 申报 `test`。MCP 会建议 `tests/test_cart.py`。这时直接写建议路径仍会被拦下。用新路径申请回执后，只有 `tests/test_cart.py` 能创建，`src/test_cart.py` 仍会被拒绝。
+
+在 macOS 上用本机固定请求驱动 Claude Code 2.1.332，实际执行了 Hook、MCP 和 `Write`。测试、脚本和笔记各有三次写入被拒、一次写入成功，最终目录与短片一致。此检查没有测试模型能否主动选对工具。Codex CLI 0.177.3 在全新配置中将该 Hook 列为已启用、未信任，需先[审阅命令](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)。
+
+With the sample rules, a suggested path still needs its own receipt. In a fresh project, try a native write before and after requesting one. Check both paths on disk. In Codex CLI, review the command in `/hooks` first. An untrusted hook can be enabled and still be skipped.
 
 ---
 
