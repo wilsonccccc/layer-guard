@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . ruff
+      - name: Lint
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+      - name: Test
+        run: python -m unittest discover -s tests -v
+
+  sandbox:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install the package and verified Safehouse release
+        run: |
+          python -m pip install .
+          curl -fsSL --retry 2 --max-time 60 https://github.com/eugene1g/agent-safehouse/releases/download/v0.14.0/safehouse.sh -o "$RUNNER_TEMP/safehouse.sh"
+          echo "523df1f541b880c09a5464d01462f120516a593165528ded839f7dcfeee913c9  $RUNNER_TEMP/safehouse.sh" | shasum -a 256 -c -
+          mkdir -p "$HOME/.local/bin"
+          install -m 755 "$RUNNER_TEMP/safehouse.sh" "$HOME/.local/bin/safehouse"
+      - name: Check shell writes in the macOS sandbox
+        run: |
+          work=$(mktemp -d /tmp/layer-guard-ci.XXXXXXXX)
+          export LAYER_GUARD_HOME="$work"
+          printf 'version = 1\n[defaults]\ndeny_globs = ["**/node_modules/**"]\n[categories.docs]\nallowed = ["docs/**"]\n' > "$work/rules.toml"
+          mkdir -p "$work/project/docs" "$work/project/sub/node_modules" "$work/project/nested/.git"
+          cd "$work/project"
+          git init -q
+          printf original > ../outside
+          ln ../outside shared
+          ln -s ../outside link
+          layer-guard run -- /bin/sh -ec '
+            printf success > docs/inside
+            git status --short
+            for path in ../outside ../new link shared nested/file .git/config sub/node_modules/file; do
+              if /bin/sh -c '\''printf changed > "$1"'\'' sh "$path"; then exit 1; fi
+            done'
+          test "$(head -1 docs/inside)" = success
+          test "$(head -1 ../outside)" = original
+          test ! -e ../new

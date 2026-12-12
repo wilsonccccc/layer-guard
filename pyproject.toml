@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "layer-guard"
+version = "0.3.0"
+description = "按全局与项目规则校验文件创建位置"
+requires-python = ">=3.13"
+readme = "README.md"
+license = { text = "MIT" }
+
+[project.scripts]
+layer-guard = "layer_guard.cli:main"
+layer-guard-mcp = "layer_guard.mcp:main"
+layer-guard-hook = "layer_guard.hook:main"
+lg-pi = "layer_guard.cli:launch_agent"
+lg-claude = "layer_guard.cli:launch_agent"
+lg-codex = "layer_guard.cli:launch_agent"
+lg-dsh = "layer_guard.cli:launch_agent"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

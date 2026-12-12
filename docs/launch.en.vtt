@@ -1,0 +1,79 @@
+WEBVTT
+
+1
+00:00:00.575 --> 00:00:03.364
+You ask your coding
+agent to write one test.
+
+2
+00:00:03.847 --> 00:00:04.922
+It passes.
+
+3
+00:00:05.234 --> 00:00:08.556
+So why is the test file sitting
+next to your source code?
+
+4
+00:00:09.439 --> 00:00:10.735
+Meet Layer Guard.
+
+5
+00:00:11.256 --> 00:00:15.197
+It checks where a new file belongs,
+before your agent writes it.
+
+6
+00:00:15.985 --> 00:00:18.006
+Here’s the rule for this project.
+
+7
+00:00:18.270 --> 00:00:20.076
+Tests go in the tests folder.
+
+8
+00:00:20.864 --> 00:00:24.357
+Watch the agent try to save
+a test in the source folder.
+
+9
+00:00:24.735 --> 00:00:28.570
+Layer Guard blocks the request
+and suggests the right folder.
+
+10
+00:00:29.243 --> 00:00:30.835
+The agent tries again.
+
+11
+00:00:31.109 --> 00:00:34.900
+This time, it gets a ten-minute
+receipt for that exact file.
+
+12
+00:00:35.307 --> 00:00:38.246
+The hook checks the receipt,
+and the write goes through.
+
+13
+00:00:38.929 --> 00:00:42.230
+Set rules once, then tailor
+them to each project.
+
+14
+00:00:42.770 --> 00:00:46.647
+With Magpie, you can use the
+same rules across coding tools.
+
+15
+00:00:47.339 --> 00:00:52.112
+On the Mac, an optional sandbox also
+limits where shell commands can write.
+
+16
+00:00:53.015 --> 00:00:55.267
+One test. Right where you wanted it.
+
+17
+00:00:55.683 --> 00:00:57.800
+Explore Layer Guard on GitHub.
