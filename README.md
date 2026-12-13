@@ -4,6 +4,8 @@
 
 # Layer Guard
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ztxtech-layer-guard-c391fc17/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ztxtech-layer-guard-c391fc17)
+
 **测试通过了，怎么写进了 `src/`？**
 
 Layer Guard 在 AI 创建文件前检查路径。把测试目录设为 `tests/`，接入写入前 Hook，就能拦下 `src/test_cart.py`，建议改用 `tests/test_cart.py`。
